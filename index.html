@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>圖形結構視覺化互動程式</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>圖形結構視覺化</h1>
+    <span id="opTitle" class="op-title"></span>
+  </header>
+
+  <main>
+    <!-- 左欄：圖的設定、輸入資料、演算法 -->
+    <section class="panel input-panel">
+      <h2>1　選一張圖</h2>
+      <select id="sampleSelect" aria-label="範例圖"></select>
+      <div class="btn-row">
+        <label class="file-btn">讀取檔案
+          <input id="fileInput" type="file" accept=".txt,.csv,.json">
+        </label>
+        <button id="btnRandom" title="依照目前的有向 / 權重設定，隨機產生一張圖">隨機產生</button>
+        <button id="btnClear" class="danger">清空</button>
+      </div>
+
+      <h2>2　圖的內容</h2>
+      <div class="checks">
+        <label><input id="chkDirected" type="checkbox"> 有向圖</label>
+        <label><input id="chkWeighted" type="checkbox"> 有權重</label>
+      </div>
+      <label for="edgeInput">一行一條邊：起點 終點 權重</label>
+      <textarea id="edgeInput" rows="7" spellcheck="false" placeholder="0 1 28&#10;0 5 10&#10;1 2 16"></textarea>
+      <div class="btn-row">
+        <button id="btnBuild" class="primary">建立圖</button>
+      </div>
+
+      <h2>3　起點與目標</h2>
+      <div class="pick-row">
+        <label>起點 <select id="startSelect"></select></label>
+        <label>目標 <select id="targetSelect"></select></label>
+      </div>
+
+      <h2>4　演算法</h2>
+      <div id="algoList" class="algo-list"></div>
+      <button id="btnDemo" class="wide">看示範（認識顏色與標示）</button>
+    </section>
+
+    <!-- 中間：畫布、資料結構狀態、步驟說明、播放控制 -->
+    <section class="stage">
+      <div class="toolbar" role="toolbar" aria-label="編輯工具">
+        <button data-tool="select" aria-pressed="true">選取 / 移動</button>
+        <button data-tool="vertex" aria-pressed="false">＋ 頂點</button>
+        <button data-tool="edge" aria-pressed="false">＋ 邊</button>
+        <button data-tool="delete" aria-pressed="false">刪除</button>
+        <button id="btnLayout" class="right" title="自動重新安排頂點的位置">自動排版</button>
+      </div>
+
+      <div class="canvas-wrap">
+        <svg id="canvas" preserveAspectRatio="xMidYMid meet" aria-label="圖形結構畫布"></svg>
+        <p id="toolHint" class="tool-hint"></p>
+        <div id="popup" class="popup" hidden></div>
+      </div>
+
+      <div id="dataPanel" class="data-panel" hidden></div>
+
+      <div class="explain">
+        <div id="stepCount" class="step-count">尚無步驟</div>
+        <p id="message"></p>
+      </div>
+
+      <div class="player">
+        <button id="btnFirst" title="回到第一步（Home）">⏮<span class="long"> 重新開始</span></button>
+        <button id="btnPrev"  title="上一步（←）">◀ 上一步</button>
+        <button id="btnPlay"  title="自動播放 / 暫停（空白鍵）" class="primary">▶ 播放</button>
+        <button id="btnNext"  title="下一步（→）">下一步 ▶</button>
+        <button id="btnLast"  title="直接跳到最後（End）"><span class="long">直接結束 </span>⏭</button>
+        <label class="speed">速度
+          <input id="speed" type="range" min="1" max="5" value="3">
+        </label>
+      </div>
+    </section>
+
+    <!-- 右欄：相鄰串列、步驟紀錄、圖例 -->
+    <aside class="panel log-panel">
+      <h2>相鄰串列（讀自 graph.js 的 this.adj）</h2>
+      <div id="adjPanel" class="adj-panel"></div>
+      <h2>步驟紀錄（點一下可跳過去）</h2>
+      <ol id="log"></ol>
+      <div class="legend">
+        <span><i class="dot current"></i>處理中</span>
+        <span><i class="dot waiting"></i>等待中</span>
+        <span><i class="dot visited"></i>已拜訪</span>
+        <span><i class="dot done"></i>完成</span>
+        <span><i class="dot warn"></i>警告</span>
+        <span><i class="bar"></i>正在看的邊</span>
+        <span><i class="bar visited"></i>走過的邊</span>
+        <span><i class="bar tree"></i>選中的邊</span>
+        <span><i class="bar reject"></i>拒絕的邊</span>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 提示訊息：從畫面上方跳出來，幾秒後消失 -->
+  <p id="notice" class="notice" role="status" hidden></p>
+
+  <!-- 載入順序很重要：visualizer.js 先提供 rec，graph.js 才能用 -->
+  <script src="visualizer.js"></script>
+  <script src="graph.js"></script>
+  <script src="samples.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
